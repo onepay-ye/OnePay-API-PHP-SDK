@@ -89,7 +89,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"payment_name\": \"cashpay\",\n  \"payerPhone\": \"967770000000\",\n  \"payerEmail\": \"buyer@example.com\",\n  \"requestIdRes\": \"66ae540d9736d\",\n  \"orderID\": \"order.pay-379-5825\"\n}"
+          "raw": "{\n  \"payment_name\": \"cashpay\",\n  \"requestId\": \"66ae540d9736d\",\n  \"orderId\": \"order.pay-379-5825\"\n}"
         },
         "url": {
           "raw": "{{base_url}}/checkorder",
@@ -133,6 +133,104 @@
           ]
         }
       }
+    },
+    {
+      "name": "Get Invoice By ID",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "User-Agent",
+            "value": "ONEPAY/1.0"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/{{gateway}}/invoice/id/{{requestIdRes}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "{{gateway}}",
+            "invoice",
+            "id",
+            "{{requestIdRes}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Payment Methods",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "User-Agent",
+            "value": "ONEPAY/1.0"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{merchantId}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/payment-methods",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "payment-methods"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Currencies",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "User-Agent",
+            "value": "ONEPAY/1.0"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"token\": \"{{merchantId}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/currencies",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "currencies"
+          ]
+        }
+      }
     }
   ],
   "variable": [
@@ -151,6 +249,14 @@
     {
       "key": "payerEmail",
       "value": "buyer@example.com"
+    },
+    {
+      "key": "merchantId",
+      "value": "65f0000000000"
+    },
+    {
+      "key": "requestIdRes",
+      "value": "66ae540d9736d"
     }
   ]
 }

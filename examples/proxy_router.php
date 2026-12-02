@@ -40,35 +40,46 @@ $parts = $path === '' ? [] : explode('/', $path);
 // GET /{gateway}/accountinfo
 if ($method === 'GET' && count($parts) === 2 && $parts[1] === 'accountinfo') {
     $gateway  = urldecode($parts[0]);
-    $response = $apiHandler->handleAccountInfo($gateway);
-    sendJsonResponse($response['data'] ?? $response, $response['status'] ?? 200);
+    sendApiResponse($apiHandler->handleAccountInfo($gateway));
 }
 
 // POST /createorder
 if ($method === 'POST' && $path === 'createorder') {
-    $inputData = getJsonInput();
-    $response  = $apiHandler->handleCreateOrder($inputData);
-    sendJsonResponse($response['data'] ?? $response, $response['status'] ?? 200);
+    sendApiResponse($apiHandler->handleCreateOrder(getJsonInput()));
 }
 
 // POST /checkorder
 if ($method === 'POST' && $path === 'checkorder') {
-    $inputData = getJsonInput();
-    $response  = $apiHandler->handleCheckOrder($inputData);
-    sendJsonResponse($response['data'] ?? $response, $response['status'] ?? 200);
+    sendApiResponse($apiHandler->handleCheckOrder(getJsonInput()));
 }
 
 // GET /{gateway}/invoice/list/{payerEmail}
 if ($method === 'GET' && count($parts) === 4 && $parts[1] === 'invoice' && $parts[2] === 'list') {
     $gateway    = urldecode($parts[0]);
     $payerEmail = urldecode($parts[3]);
-    $response   = $apiHandler->handleInvoiceList($gateway, $payerEmail);
-    sendJsonResponse($response['data'] ?? $response, $response['status'] ?? 200);
+    sendApiResponse($apiHandler->handleInvoiceList($gateway, $payerEmail));
+}
+
+// GET /{gateway}/invoice/id/{requestIdRes}
+if ($method === 'GET' && count($parts) === 4 && $parts[1] === 'invoice' && $parts[2] === 'id') {
+    $gateway      = urldecode($parts[0]);
+    $requestIdRes = urldecode($parts[3]);
+    sendApiResponse($apiHandler->handleInvoiceById($gateway, $requestIdRes));
+}
+
+// POST /payment-methods
+if ($method === 'POST' && $path === 'payment-methods') {
+    sendApiResponse($apiHandler->handlePaymentMethods(getJsonInput()));
+}
+
+// POST /currencies
+if ($method === 'POST' && $path === 'currencies') {
+    sendApiResponse($apiHandler->handleCurrencies(getJsonInput()));
 }
 
 sendJsonResponse([
-    'error'          => 'endpoint_not_found',
-    'requested_path' => $path
+    'error'          => 'endpointNotFound',
+    'requestedPath'  => $path
 ], 404);
 
 
@@ -84,6 +95,21 @@ function getJsonInput(): array
     }
     $decoded = json_decode($raw, true);
     return is_array($decoded) ? $decoded : [];
+}
+
+
+/**
+ * Forward the SDK result as a JSON response.
+ *
+ * Successful OnePay calls expose their payload in `data`, SDK-side errors
+ * (validation / missing parameters) expose theirs in `body`.
+ */
+function sendApiResponse(array $response): void
+{
+    $statusCode = (int)($response['status'] ?? 200);
+    $payload    = $response['data'] ?? $response['body'] ?? ['error' => 'unknownError'];
+
+    sendJsonResponse(is_array($payload) ? $payload : ['data' => $payload], $statusCode);
 }
 
 
